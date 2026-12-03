@@ -5,9 +5,25 @@
   gather_facts: false
 
   tasks:
+    - name: Read the squid configuration
+      ansible.builtin.slurp:
+        src: /etc/squid/squid.conf
+      register: squid_verify_config
+
+    - name: Check that squid only listens on the loopback address (squid_host)
+      ansible.builtin.assert:
+        that:
+          - "'http_port 127.0.0.1:3128' in (squid_verify_config.content | b64decode)"
+        quiet: true
+
+    - name: Check if squid listens on the loopback address
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: 3128
+
     - name: Test the proxy
       ansible.builtin.uri:
         url: "http://www.google.com/"
       environment:
-        http_proxy: http://localhost:3128
-        https_proxy: http://localhost:3128
+        http_proxy: http://127.0.0.1:3128
+        https_proxy: http://127.0.0.1:3128
