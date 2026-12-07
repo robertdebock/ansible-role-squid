@@ -19,6 +19,8 @@ This example is taken from [`molecule/default/converge.yml`](https://github.com/
 
   roles:
     - role: robertdebock.squid
+      # Only listen on the loopback address.
+      squid_host: 127.0.0.1
       squid_cache_dir: "aufs /var/spool/squid 16000 16 256 max-size=8589934592"
       squid_cache_replacement_policy: heap LFUDA
       squid_maximum_object_size_mb: 256
