@@ -23,7 +23,9 @@
     that:
       - squid_cache_dir is defined
       - squid_cache_dir is string
-      - squid_cache_dir.split(" ")[0] in [ "ufs", "aufs", "diskd", "rock", "null" ]
+      - >-
+        squid_cache_dir | length == 0
+        or squid_cache_dir.split(" ")[0] in [ "ufs", "aufs", "diskd", "rock" ]
     quiet: true
 
 - name: assert | Test squid_acls
@@ -100,3 +102,30 @@
     quiet: true
   when:
     - squid_logformat is defined
+
+- name: assert | Test squid_access_log
+  ansible.builtin.assert:
+    that:
+      - squid_access_log is defined
+      - squid_access_log is string
+      - squid_access_log is not none
+      - squid_access_log | length > 0
+    quiet: true
+
+- name: assert | Test squid_extra_directives
+  ansible.builtin.assert:
+    that:
+      - squid_extra_directives is defined
+      - squid_extra_directives is iterable
+      - squid_extra_directives is not string
+      - squid_extra_directives is not mapping
+    quiet: true
+
+- name: assert | Test item in squid_extra_directives
+  ansible.builtin.assert:
+    that:
+      - item is string
+      - item is not none
+      - item | length > 0
+    quiet: true
+  loop: "{{ squid_extra_directives }}"

@@ -24,3 +24,5 @@
           decision: allow
         - acl: all
           decision: deny
+      squid_extra_directives:
+        - shutdown_lifetime 3 seconds

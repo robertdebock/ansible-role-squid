@@ -16,6 +16,12 @@
           - "'http_port 127.0.0.1:3128' in (squid_verify_config.content | b64decode)"
         quiet: true
 
+    - name: Check that extra directives are configured (squid_extra_directives)
+      ansible.builtin.assert:
+        that:
+          - "'shutdown_lifetime 3 seconds' in (squid_verify_config.content | b64decode)"
+        quiet: true
+
     - name: Check if squid listens on the loopback address
       ansible.builtin.wait_for:
         host: 127.0.0.1

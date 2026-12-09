@@ -4,8 +4,11 @@
 # The port squid is listening on.
 squid_port: 3128
 
-# The directory where (and how) to cache.
+# The directory where (and how) to cache. Set to "" to disable disk caching.
 squid_cache_dir: ufs /var/spool/squid 100 16 256
 
-# Location of squid's log file
-squid_access_log: /var/log/squid/access.log
+# Location of squid's log file.
+squid_access_log: stdio:/var/log/squid/access.log
+
+# Extra configuration directives to add to squid.conf.
+squid_extra_directives: []

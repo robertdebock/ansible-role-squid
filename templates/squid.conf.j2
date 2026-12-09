@@ -23,7 +23,9 @@ http_access {{ http_access.state }} {{ http_access.acls | join(' ') }}
 {% endfor %}
 {% endif %}
 
+{% if squid_cache_dir | length > 0 %}
 cache_dir {{ squid_cache_dir }}
+{% endif %}
 
 coredump_dir /var/spool/squid
 
@@ -46,4 +48,10 @@ logformat {{ squid_logformat }}
 
 {% if squid_access_log is defined %}
 access_log {{ squid_access_log }}
+{% endif %}
+{% if squid_extra_directives | length > 0 %}
+
+{% for directive in squid_extra_directives %}
+{{ directive }}
+{% endfor %}
 {% endif %}
