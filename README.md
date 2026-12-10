@@ -37,6 +37,11 @@ This example is taken from [`molecule/default/converge.yml`](https://github.com/
           decision: allow
         - acl: all
           decision: deny
+      squid_extra_directives:
+        - shutdown_lifetime 3 seconds
+      squid_systemd_overrides:
+        Service:
+          - LimitNOFILE=65536
 ```
 
 The machine needs to be prepared. In CI this is done using [`molecule/default/prepare.yml`](https://github.com/robertdebock/ansible-role-squid/blob/master/molecule/default/prepare.yml):
@@ -66,11 +71,17 @@ The default values for the variables are set in [`defaults/main.yml`](https://gi
 # The port squid is listening on.
 squid_port: 3128
 
-# The directory where (and how) to cache.
+# The directory where (and how) to cache. Set to "" to disable disk caching.
 squid_cache_dir: ufs /var/spool/squid 100 16 256
 
-# Location of squid's log file
-squid_access_log: /var/log/squid/access.log
+# Location of squid's log file.
+squid_access_log: stdio:/var/log/squid/access.log
+
+# Extra configuration directives to add to squid.conf.
+squid_extra_directives: []
+
+# Systemd unit drop-in overrides keyed by section (Unit, Service, Install).
+squid_systemd_overrides: {}
 ```
 
 ## [Requirements](#requirements)

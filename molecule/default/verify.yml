@@ -16,6 +16,33 @@
           - "'http_port 127.0.0.1:3128' in (squid_verify_config.content | b64decode)"
         quiet: true
 
+    - name: Check that extra directives are configured (squid_extra_directives)
+      ansible.builtin.assert:
+        that:
+          - "'shutdown_lifetime 3 seconds' in (squid_verify_config.content | b64decode)"
+        quiet: true
+
+    - name: Check if systemd is active
+      ansible.builtin.stat:
+        path: /run/systemd/system
+      register: squid_verify_systemd
+
+    - name: Verify systemd override when systemd is active
+      when:
+        - squid_verify_systemd.stat.exists
+      block:
+        - name: Read the squid systemd override
+          ansible.builtin.slurp:
+            src: /etc/systemd/system/squid.service.d/override.conf
+          register: squid_verify_systemd_override
+
+        - name: Check that systemd override is configured (squid_systemd_overrides)
+          ansible.builtin.assert:
+            that:
+              - "'[Service]' in (squid_verify_systemd_override.content | b64decode)"
+              - "'LimitNOFILE=65536' in (squid_verify_systemd_override.content | b64decode)"
+            quiet: true
+
     - name: Check if squid listens on the loopback address
       ansible.builtin.wait_for:
         host: 127.0.0.1

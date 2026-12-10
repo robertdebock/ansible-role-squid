@@ -45,6 +45,42 @@
     group: "{{ squid_group }}"
     mode: "0750"
 
+- name: Create systemd override directory
+  ansible.builtin.file:
+    path: "{{ squid_systemd_override_directory }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when:
+    - ansible_facts['service_mgr'] == "systemd"
+    - squid_systemd_overrides | length > 0
+
+- name: Configure systemd override
+  ansible.builtin.template:
+    src: override.conf.j2
+    dest: "{{ squid_systemd_override_file }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - Daemon reload
+    - Restart squid
+  when:
+    - ansible_facts['service_mgr'] == "systemd"
+    - squid_systemd_overrides | length > 0
+
+- name: Remove systemd override
+  ansible.builtin.file:
+    path: "{{ squid_systemd_override_file }}"
+    state: absent
+  notify:
+    - Daemon reload
+    - Restart squid
+  when:
+    - ansible_facts['service_mgr'] == "systemd"
+    - squid_systemd_overrides | length == 0
+
 - name: Flush_handlers
   ansible.builtin.meta: flush_handlers
 

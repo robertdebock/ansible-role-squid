@@ -21,3 +21,7 @@ squid_config_directory: /etc/squid
 squid_config_file: squid.conf
 
 squid_service: squid
+
+squid_systemd_override_directory: "/etc/systemd/system/{{ squid_service }}.service.d"
+
+squid_systemd_override_file: "{{ squid_systemd_override_directory }}/override.conf"
