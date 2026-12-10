@@ -1,0 +1,8 @@
+{{ ansible_managed | comment }}
+{% for section, directives in squid_systemd_overrides.items() %}
+
+[{{ section }}]
+{% for directive in directives %}
+{{ directive }}
+{% endfor %}
+{% endfor %}

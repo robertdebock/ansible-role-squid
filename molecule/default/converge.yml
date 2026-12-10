@@ -26,3 +26,6 @@
           decision: deny
       squid_extra_directives:
         - shutdown_lifetime 3 seconds
+      squid_systemd_overrides:
+        Service:
+          - LimitNOFILE=65536

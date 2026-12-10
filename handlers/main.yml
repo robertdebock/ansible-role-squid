@@ -1,6 +1,10 @@
 ---
 # handlers file for squid
 
+- name: Daemon reload
+  ansible.builtin.systemd:
+    daemon_reload: true
+
 - name: Restart squid
   ansible.builtin.service:
     name: "{{ squid_service }}"

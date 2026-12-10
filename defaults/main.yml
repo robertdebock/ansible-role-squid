@@ -12,3 +12,6 @@ squid_access_log: stdio:/var/log/squid/access.log
 
 # Extra configuration directives to add to squid.conf.
 squid_extra_directives: []
+
+# Systemd unit drop-in overrides keyed by section (Unit, Service, Install).
+squid_systemd_overrides: {}

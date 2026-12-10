@@ -129,3 +129,24 @@
       - item | length > 0
     quiet: true
   loop: "{{ squid_extra_directives }}"
+
+- name: assert | Test squid_systemd_overrides
+  ansible.builtin.assert:
+    that:
+      - squid_systemd_overrides is defined
+      - squid_systemd_overrides is mapping
+    quiet: true
+
+- name: assert | Test section in squid_systemd_overrides
+  ansible.builtin.assert:
+    that:
+      - item.key is string
+      - item.key in [ "Unit", "Service", "Install" ]
+      - item.value is iterable
+      - item.value is not string
+      - item.value is not mapping
+      - item.value | length > 0
+    quiet: true
+  loop: "{{ squid_systemd_overrides | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
