@@ -11,6 +11,8 @@ acl {{ acl.name }} {{ acl.classifier }} {{ acl.value }}
 {% endfor %}
 {% endif %}
 
+include {{ squid_config_directory }}/conf.d/*.conf
+
 {% if squid_rules is defined %}
 {% for rule in squid_rules %}
 http_access {{ rule.decision }} {{ rule.acl }}

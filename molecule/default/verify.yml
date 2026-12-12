@@ -14,7 +14,20 @@
       ansible.builtin.assert:
         that:
           - "'http_port 127.0.0.1:3128' in (squid_verify_config.content | b64decode)"
+          - "'include /etc/squid/conf.d/*.conf' in (squid_verify_config.content | b64decode)"
         quiet: true
+
+    - name: Place a configuration snippet in conf.d
+      ansible.builtin.copy:
+        content: |
+          acl conf_d_snippet src 127.0.0.2
+        dest: /etc/squid/conf.d/snippet.conf
+        mode: "0644"
+
+    - name: Check that squid parses the configuration with the snippet
+      ansible.builtin.command:
+        cmd: squid -k parse -f /etc/squid/squid.conf
+      changed_when: false
 
     - name: Check if squid listens on the loopback address
       ansible.builtin.wait_for:

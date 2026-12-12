@@ -28,6 +28,20 @@
     name: "{{ squid_packages }}"
     state: present
 
+- name: Create directory for additional configuration
+  ansible.builtin.file:
+    path: "{{ squid_config_directory }}/conf.d"
+    state: directory
+    mode: "0755"
+
+- name: Place a placeholder in the directory for additional configuration
+  ansible.builtin.copy:
+    content: |
+      # Ansible managed.
+      # Squid fails on an include that matches no files, this file prevents that.
+    dest: "{{ squid_config_directory }}/conf.d/00-placeholder.conf"
+    mode: "0644"
+
 - name: Configure squid
   ansible.builtin.template:
     src: "{{ squid_config_file }}.j2"
