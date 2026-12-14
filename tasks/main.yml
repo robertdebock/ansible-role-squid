@@ -28,6 +28,17 @@
     name: "{{ squid_packages }}"
     state: present
 
+# On Arch Linux the log directory is not writable by the squid user.
+- name: Create log directory
+  ansible.builtin.file:
+    path: /var/log/squid
+    state: directory
+    owner: "{{ squid_user }}"
+    group: "{{ squid_group }}"
+    mode: "0750"
+  when:
+    - ansible_facts['os_family'] == "Archlinux"
+
 - name: Create directory for additional configuration
   ansible.builtin.file:
     path: "{{ squid_config_directory }}/conf.d"
