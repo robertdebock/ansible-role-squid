@@ -1,21 +1,23 @@
----
 - name: Converge
   hosts: all
   become: true
   gather_facts: true
-
-  roles:
-    - role: robertdebock.squid
-      # Only listen on the loopback address.
-      squid_host: 127.0.0.1
-      squid_cache_dir: "aufs /var/spool/squid 16000 16 256 max-size=8589934592"
-      squid_cache_replacement_policy: heap LFUDA
-      squid_maximum_object_size_mb: 256
-      squid_acls:
+  tasks:
+  - name: Converge with debug
+    block:
+    - name: Include robertdebock.squid
+      ansible.builtin.include_role:
+        name: robertdebock.squid
+      vars:
+        squid_host: 127.0.0.1
+        squid_cache_dir: aufs /var/spool/squid 16000 16 256 max-size=8589934592
+        squid_cache_replacement_policy: heap LFUDA
+        squid_maximum_object_size_mb: 256
+        squid_acls:
         - name: localnet
           classifier: src
-          value: "0.0.0.1-0.255.255.255"
-      squid_rules:
+          value: 0.0.0.1-0.255.255.255
+        squid_rules:
         - acl: to_localhost
           decision: deny
         - acl: localnet
@@ -24,3 +26,17 @@
           decision: allow
         - acl: all
           decision: deny
+    rescue:
+    - name: DEBUG status
+      ansible.builtin.shell: systemctl status squid --no-pager -l 2>&1 | tail -30;
+        echo ---; journalctl -u squid --no-pager -n 60 2>&1; echo ---; squid -k parse
+        2>&1 | grep -i 'error\|fatal' | head 2>&1 | tail -30
+      register: dbg
+      changed_when: false
+      failed_when: false
+    - name: DEBUG print
+      ansible.builtin.debug:
+        msg: '{{ dbg.stdout_lines }}'
+    - name: DEBUG fail
+      ansible.builtin.fail:
+        msg: role failed (debug branch)
